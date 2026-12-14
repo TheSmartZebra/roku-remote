@@ -39,7 +39,7 @@
       </div>
       <button class="ghost small" id="exitBtn" title="Close app">Close</button>
     </div>
-    <p class="blind-note" id="blindNote" hidden>Direct mode: the TV doesn't let web pages read what's playing, so skips are ~10 s per press.</p>
+    <p class="blind-note" id="blindNote" hidden>Direct mode: the TV doesn't let web pages read what's playing, so skips are ~10 s per press. If buttons do nothing, check the TV's Network access setting (Enabled), or use the PC bridge in Connection.</p>
     <div class="progress" id="progress" aria-label="Seek" role="slider" tabindex="0">
       <div class="progress-fill" id="progressFill"></div>
       <div class="progress-hover" id="progressHover"></div>
@@ -211,7 +211,7 @@
         <li>On the TV: Settings → System → Advanced system settings → Control by mobile apps → Network access → <strong>Enabled</strong>.</li>
       </ol>
       <p class="hint">Works in Chrome, Edge and Brave (computer and Android), on the same Wi-Fi as the TV. Safari, iPhone browsers and Firefox block pages from reaching devices on your network; use the bridge there.</p>
-      <p class="hint">Web pages can't read the TV's replies, so this mode can't show what's playing or check that a skip landed. Buttons, apps, typing, inputs and volume all work.</p>
+      <p class="hint">Web pages can't read the TV's replies, so this mode can't show what's playing or check that a skip landed. Buttons, apps, typing, inputs and volume all work. "Connected" only means the TV answered; if buttons then do nothing, the TV is refusing commands from web pages (check Network access is Enabled, or switch to the bridge).</p>
     </div>
   </div>
 

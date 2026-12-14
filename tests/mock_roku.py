@@ -286,9 +286,9 @@ def make_handler(tv: MockTV):
 
 
 class MockServer:
-    def __init__(self, tv: MockTV | None = None, port: int = 0):
+    def __init__(self, tv: MockTV | None = None, port: int = 0, bind: str = "127.0.0.1"):
         self.tv = tv or MockTV()
-        self.httpd = ThreadingHTTPServer(("127.0.0.1", port), make_handler(self.tv))
+        self.httpd = ThreadingHTTPServer((bind, port), make_handler(self.tv))
         self.httpd.daemon_threads = True
         self.port = self.httpd.server_address[1]
         self.thread = threading.Thread(target=self.httpd.serve_forever, daemon=True)
@@ -309,10 +309,11 @@ class MockServer:
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=18060)
+    ap.add_argument("--bind", default="127.0.0.1", help="address to listen on (127.0.0.1 unless testing LAN access)")
     ap.add_argument("--accept-origin", action="store_true", help="accept browser requests (Origin header)")
     args = ap.parse_args()
-    s = MockServer(port=args.port)
+    s = MockServer(port=args.port, bind=args.bind)
     s.tv.accept_origin = args.accept_origin
     s.tv.start_playing("12", 2_774_585)
-    print(f"Mock Roku on http://127.0.0.1:{s.port}", flush=True)
+    print(f"Mock Roku on http://{args.bind}:{s.port}", flush=True)
     s.httpd.serve_forever()

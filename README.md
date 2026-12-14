@@ -19,6 +19,7 @@ Open the site, enter the TV's IP (or press **Find my TV**), and allow **local ne
 - Works in **Chrome, Edge and Brave** (computer and Android), on the TV's network. It relies on Chromium's Local Network Access: a `fetch` with `targetAddressSpace: "local"` is exempt from mixed-content blocking once the user allows it.
 - **Safari / iPhone browsers and Firefox** block HTTPS pages from reaching LAN devices, so use the bridge there.
 - The TV sends no CORS headers, so the page can send commands but **can't read replies**. That means no now-playing, no installed-apps list (it shows common apps plus any you add by ID), and skips are about 10 s per press with no measurement. Volume is still exact once you tell it the number the TV shows.
+- Browsers attach an `Origin` header to these commands. If a TV refuses requests that carry one, the page still says Connected (the TV answers the check), but buttons do nothing. In that case, use the bridge.
 - **Find my TV** can't use SSDP from a browser, so it checks port 8060 across common home subnets.
 
 ## Web remote: through the PC bridge (more features)
