@@ -304,3 +304,6 @@ input[type=range].unknown { opacity: .35; }
 .now.blind .progress, .now.blind .times, .now.blind .goto { display: none; }
 .now.blind .scrub-row { justify-content: center; gap: 12px; }
 .app .ph { color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.35); }
+
+.linkbox { width: 100%; margin-top: 10px; background: rgba(255,255,255,.04); color: var(--muted, #9aa0a6); border: 1px solid rgba(255,255,255,.08); border-radius: 10px; padding: 8px 10px; font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; resize: none; word-break: break-all; }
+#ipadBox { margin-top: 12px; }

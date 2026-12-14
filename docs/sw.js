@@ -1,6 +1,6 @@
 // Caches the remote's own files so it opens instantly. API calls always go to the network.
-const CACHE = "roku-remote-v2";
-const FILES = ["./", "index.html", "style.css", "app.js", "icon.svg", "manifest.webmanifest"];
+const CACHE = "roku-remote-v3";
+const FILES = ["./", "index.html", "style.css", "app.js", "icon.svg", "manifest.webmanifest", "ipad.js"];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener("activate", (e) => e.waitUntil(
   caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));

@@ -23,7 +23,9 @@
   };
   let mode = params.get("mode") || (servedByBridge ? "bridge" : ls.get("mode", "direct"));
   let bridge = servedByBridge ? location.origin : ls.get("bridge", DEFAULT_BRIDGE);
-  let tvIp = params.get("tv") || ls.get("tvIp", "");
+  // Opened from the "iPad link" (a data: URL): no https origin, no storage, TV baked into the link.
+  const linkMode = location.protocol === "data:";
+  let tvIp = params.get("tv") || (linkMode && window.ROKU_TV) || ls.get("tvIp", "");
 
   // Common Roku app IDs, for direct mode (which can't read the installed list).
   const COMMON_APPS = [
@@ -50,7 +52,9 @@
     if (e && e.code === "notv") { toast("Set your TV's address first (Connection).", true); openSheet(); return; }
     if (e && e.code === "unreachable") {
       toast(mode === "direct"
-        ? "Couldn't reach the TV. Check its address, that this browser may access your local network, and that you're on the TV's Wi-Fi."
+        ? (linkMode
+          ? "Couldn't reach the TV. Check its address, that you're on the TV's Wi-Fi, and Settings → Apps → Safari → Local Network is on."
+          : "Couldn't reach the TV. Check its address, that this browser may access your local network, and that you're on the TV's Wi-Fi.")
         : "Can't reach the bridge on your PC. Is it running, and did you allow local network access?", true);
       return;
     }
@@ -679,6 +683,26 @@
     boot(false);
   }));
   $("#bridgeUrl").disabled = servedByBridge;
+
+  // iPad link: a tiny data: page that loads this remote from GitHub (see ipad.js).
+  const SITE = "https://thesmartzebra.github.io/roku-remote/";
+  function ipadLink(host) {
+    const page = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
+      + `<title>Roku Remote</title><base href="${SITE}"><body style="background:#0b0c0e">`
+      + `<script>window.ROKU_TV=${JSON.stringify(host)}</script><script src="ipad.js"></script>`;
+    return "data:text/html;charset=utf-8," + encodeURIComponent(page);
+  }
+  $("#ipadLinkNote").hidden = !linkMode;
+  $("#ipadMake").hidden = linkMode;
+  $("#ipadCopy").addEventListener("click", async () => {
+    const t = normHost($("#tvIp").value || tvIp);
+    if (!t || !isPrivate(t.host)) { toast("Enter the TV's address first (like 192.168.1.3).", true); $("#tvIp").focus(); return; }
+    const link = ipadLink(t.port === "8060" ? t.host : `${t.host}:${t.port}`);
+    const box = $("#ipadLink");
+    box.value = link; box.hidden = false;
+    try { await navigator.clipboard.writeText(link); toast("Copied. Paste it into Safari's address bar."); }
+    catch { box.select(); toast("Select the link below and copy it.", true); }
+  });
 
   // Direct: connect / find
   async function connectTv(value) {

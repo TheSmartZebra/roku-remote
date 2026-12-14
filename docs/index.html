@@ -210,8 +210,23 @@
         <li>When the browser asks to let this site <em>access devices on your local network</em>, choose <strong>Allow</strong>.</li>
         <li>On the TV: Settings → System → Advanced system settings → Control by mobile apps → Network access → <strong>Enabled</strong>.</li>
       </ol>
-      <p class="hint">Works in Chrome, Edge and Brave (computer and Android), on the same Wi-Fi as the TV. Safari, iPhone browsers and Firefox block pages from reaching devices on your network; use the bridge there.</p>
+      <p class="hint">Works in Chrome, Edge and Brave (computer and Android), on the same Wi-Fi as the TV. On iPad and iPhone, use the iPad link below. Firefox blocks it; use the bridge there.</p>
       <p class="hint">Web pages can't read the TV's replies, so this mode can't show what's playing or check that a skip landed. Buttons, apps, typing, inputs and volume all work. "Connected" only means the TV answered; if buttons then do nothing, the TV is refusing commands from web pages (check Network access is Enabled, or switch to the bridge).</p>
+    </div>
+    <div class="setup" id="ipadBox">
+      <p><strong>iPad and iPhone</strong></p>
+      <p class="hint" id="ipadLinkNote" hidden>You're using the iPad link. To change the saved TV, make a new link on the normal site.</p>
+      <div id="ipadMake">
+        <p class="hint">Safari blocks secure web pages from reaching the TV, so it needs a special link instead. Enter your TV's address above, then:</p>
+        <ol>
+          <li>Tap <strong>Copy iPad link</strong>.</li>
+          <li>Tap Safari's address bar, paste, and go.</li>
+          <li>Share → <strong>Add to Favorites</strong> (or Add Bookmark) so it's one tap next time.</li>
+          <li>If iPadOS asks to let Safari find devices on your local network, tap <strong>Allow</strong>.</li>
+        </ol>
+        <button class="pill wide" id="ipadCopy">Copy iPad link</button>
+        <textarea id="ipadLink" class="linkbox" readonly rows="3" hidden></textarea>
+      </div>
     </div>
   </div>
 
