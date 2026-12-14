@@ -12,20 +12,28 @@ Both use Roku's External Control Protocol (ECP): plain HTTP on port 8060 of the 
 Settings → System → Advanced system settings → **Control by mobile apps** → Network access → **Enabled** (use Permissive if Enabled still refuses).
 In *Limited* mode the TV answers only status questions. In *Disabled* mode it refuses everything.
 
-## The web remote needs the bridge
+## Web remote: direct to the TV (no install)
 
-A secure web page can't talk to the TV directly. Browsers block plain-HTTP requests from HTTPS pages, and the TV sends no CORS headers. So the page talks to a small **bridge** on your PC, and the bridge talks to the TV:
+Open the site, enter the TV's IP (or press **Find my TV**), and allow **local network access** when the browser asks. The page then sends ECP commands straight to `http://<tv>:8060`.
+
+- Works in **Chrome, Edge and Brave** (computer and Android), on the TV's network. It relies on Chromium's Local Network Access: a `fetch` with `targetAddressSpace: "local"` is exempt from mixed-content blocking once the user allows it.
+- **Safari / iPhone browsers and Firefox** block HTTPS pages from reaching LAN devices, so use the bridge there.
+- The TV sends no CORS headers, so the page can send commands but **can't read replies**. That means no now-playing, no installed-apps list (it shows common apps plus any you add by ID), and skips are about 10 s per press with no measurement. Volume is still exact once you tell it the number the TV shows.
+- **Find my TV** can't use SSDP from a browser, so it checks port 8060 across common home subnets.
+
+## Web remote: through the PC bridge (more features)
+
+The bridge relays commands and reads the TV's replies, which adds live status, exact skipping, real app icons and the installed-app list. Pick **Through PC bridge** in Connection.
 
 ```
 uv run --directory path\to\roku-remote roku-bridge --open
 ```
 
 - The bridge listens on `http://127.0.0.1:8061` and serves the same remote there.
-- The first time, Chrome, Edge and Brave ask whether the site may **access devices on your local network**. Choose Allow, because that's how the page reaches the bridge.
 - It finds the TV with SSDP on first use and remembers it. If the TV's IP changes, it looks for the same TV again.
-- It only accepts this site and itself. Every API call needs an `X-Roku-Remote` header, and the bridge checks the `Host` header, so other websites (including DNS-rebinding tricks) can't control the TV through it.
-- **Use it in a browser on the PC running the bridge.** On a phone, `127.0.0.1` is the phone itself, and a secure page can't call a plain-HTTP LAN address. To use it from a phone, put the bridge behind HTTPS (for example `tailscale serve 8061`) and start it with `--allow-host <that name>`, then set that address as the bridge in Connection.
-- `--host 192.168.x.y` picks a TV. `--allow-origin` and `--allow-host` add more sites (for example a Tailscale Serve name, to use it from your phone).
+- It only accepts this site and itself. Every API call needs an `X-Roku-Remote` header, and it checks the `Host` header, so other websites (including DNS-rebinding tricks) can't control the TV through it.
+- To use it from a phone, put the bridge behind HTTPS (for example `tailscale serve 8061`), start it with `--allow-host <that name>`, and set that address as the bridge.
+- `--host 192.168.x.y` picks a TV. `--allow-origin` and `--allow-host` add more sites.
 
 ## Claude connector
 

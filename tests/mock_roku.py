@@ -52,6 +52,9 @@ class MockTV:
         self.ignore_skips = False
         self.channel = "5.1"
         self.exit_app_supported = True
+        # Real Rokus may or may not refuse browser requests (which carry an Origin header).
+        # Tests of the Python client keep this False to prove the client never sends one.
+        self.accept_origin = False
 
     # playback clock
     def position(self) -> int:
@@ -197,12 +200,19 @@ def make_handler(tv: MockTV):
             u = urlparse(self.path)
             path = u.path
             tv.requests.append(("GET", self.path))
-            if self.headers.get("Origin"):
+            if self.headers.get("Origin") and not tv.accept_origin:
                 self.reply(403, "Origin not allowed", "text/plain")
                 return
+            if path == "/debug/keys":   # test helper, not part of ECP
+                import json as _j
+                return self.reply(200, _j.dumps({"keys": tv.keys, "launches": tv.launches, "typed": tv.typed,
+                                                 "volume": tv.volume, "input": tv.input, "channel": tv.channel}),
+                                  "application/json")
             if not self.gate(path):
                 return
             with tv.lock:
+                if path == "/":
+                    return self.reply(200, '<?xml version="1.0" encoding="UTF-8" ?>\n<root xmlns="urn:schemas-upnp-org:device-1-0"><device><friendlyName>Mock Roku TV</friendlyName></device></root>\n')
                 if path == "/query/device-info":
                     return self.reply(200, tv.device_info())
                 if path == "/query/apps":
@@ -233,7 +243,7 @@ def make_handler(tv: MockTV):
             if n:
                 self.rfile.read(n)
             tv.requests.append(("POST", self.path))
-            if self.headers.get("Origin"):
+            if self.headers.get("Origin") and not tv.accept_origin:
                 self.reply(403, "Origin not allowed", "text/plain")
                 return
             if not self.gate(path):
@@ -299,8 +309,10 @@ class MockServer:
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=18060)
+    ap.add_argument("--accept-origin", action="store_true", help="accept browser requests (Origin header)")
     args = ap.parse_args()
     s = MockServer(port=args.port)
+    s.tv.accept_origin = args.accept_origin
     s.tv.start_playing("12", 2_774_585)
     print(f"Mock Roku on http://127.0.0.1:{s.port}", flush=True)
     s.httpd.serve_forever()

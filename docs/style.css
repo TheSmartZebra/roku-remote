@@ -282,3 +282,25 @@ input[type=range].unknown { opacity: .35; }
 
 /* Reserve the seek message line so buttons don't jump when it appears. */
 #seekHint, #seekHint:empty { display: block; min-height: 18px; margin-top: 12px; text-align: center; }
+
+/* ---------- connection modes ---------- */
+.modes { margin: 6px 0 14px; }
+.modes button { flex: 1; }
+.modes button.on { background: var(--surface2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line2); }
+.lead { color: #cfd0d6; font-size: 13.5px; margin: 0 0 4px; }
+.sheet .setup { margin-top: 16px; }
+.scan { display: grid; gap: 6px; margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+.scan-bar { height: 4px; background: var(--raise); border-radius: 4px; overflow: hidden; }
+.scan-bar div { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+.apps-edit { margin: 22px 0 0; }
+.apps-edit h3 { margin: 0; }
+#addAppForm { margin-top: 10px; }
+#addAppForm input:first-child { flex: 1.3; }
+#addAppForm input:nth-child(2) { flex: 1; }
+.custom-apps { margin-top: 10px; }
+.custom-apps .chip { display: inline-flex; gap: 8px; align-items: center; }
+.custom-apps .chip b { color: var(--muted); font-weight: 400; }
+.blind-note { color: var(--faint); font-size: 12.5px; margin: 14px 0 0; }
+.now.blind .progress, .now.blind .times, .now.blind .goto { display: none; }
+.now.blind .scrub-row { justify-content: center; gap: 12px; }
+.app .ph { color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.35); }

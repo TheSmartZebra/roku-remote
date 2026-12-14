@@ -39,6 +39,7 @@
       </div>
       <button class="ghost small" id="exitBtn" title="Close app">Close</button>
     </div>
+    <p class="blind-note" id="blindNote" hidden>Direct mode: the TV doesn't let web pages read what's playing, so skips are ~10 s per press.</p>
     <div class="progress" id="progress" aria-label="Seek" role="slider" tabindex="0">
       <div class="progress-fill" id="progressFill"></div>
       <div class="progress-hover" id="progressHover"></div>
@@ -190,26 +191,57 @@
 <aside class="sheet" id="sheet" hidden aria-label="Connection and settings">
   <div class="sheet-head"><h2>Connection</h2><button class="icon-btn" id="sheetClose" aria-label="Close">✕</button></div>
 
-  <div class="setup" id="setupBox">
-    <p><strong>This page talks to your TV through a small bridge on your PC.</strong>
-    Browsers can't reach a Roku directly from a secure website, so the bridge passes the buttons along.</p>
-    <ol>
-      <li>On a PC on the same network as the TV, run<br><code>uv run --directory path\to\roku-remote roku-bridge</code></li>
-      <li>Leave it running, then press Retry.</li>
-      <li>If the browser asks to let this site <em>access devices on your local network</em>, choose <strong>Allow</strong>. That's how it reaches the bridge.</li>
-    </ol>
-    <p class="hint">Or open <code>http://127.0.0.1:8061</code> on that PC; the bridge serves this same remote.</p>
+  <div class="seg modes" role="tablist" aria-label="How to connect">
+    <button data-mode="direct" role="tab">Direct to TV</button><button data-mode="bridge" role="tab">Through PC bridge</button>
   </div>
 
-  <label class="field"><span>Bridge address</span>
-    <div class="row gap"><input id="bridgeUrl" spellcheck="false" autocomplete="off"><button class="pill" id="retryBtn">Retry</button></div>
-  </label>
+  <div id="directBox">
+    <p class="lead">The page sends buttons straight to the TV over your Wi-Fi. Nothing to install.</p>
+    <label class="field"><span>TV address</span>
+      <div class="row gap"><input id="tvIp" placeholder="e.g. 192.168.0.50" inputmode="decimal" spellcheck="false" autocomplete="off"><button class="pill accent" id="tvSave">Connect</button></div>
+    </label>
+    <p class="hint">On the TV: Settings → Network → About shows the IP address.</p>
+    <button class="pill wide" id="scanBtn">Find my TV</button>
+    <div class="scan" id="scanBox" hidden><div class="scan-bar"><div id="scanFill"></div></div><span id="scanText"></span></div>
+    <div id="found" class="found"></div>
+    <div class="setup">
+      <p><strong>First time</strong></p>
+      <ol>
+        <li>When the browser asks to let this site <em>access devices on your local network</em>, choose <strong>Allow</strong>.</li>
+        <li>On the TV: Settings → System → Advanced system settings → Control by mobile apps → Network access → <strong>Enabled</strong>.</li>
+      </ol>
+      <p class="hint">Works in Chrome, Edge and Brave (computer and Android), on the same Wi-Fi as the TV. Safari, iPhone browsers and Firefox block pages from reaching devices on your network; use the bridge there.</p>
+      <p class="hint">Web pages can't read the TV's replies, so this mode can't show what's playing or check that a skip landed. Buttons, apps, typing, inputs and volume all work.</p>
+    </div>
+  </div>
 
-  <label class="field"><span>TV</span>
-    <div class="row gap"><input id="tvHost" placeholder="TV IP, e.g. 192.168.0.50" spellcheck="false" autocomplete="off"><button class="pill" id="setTvBtn">Use</button></div>
-  </label>
-  <button class="pill wide" id="discoverBtn">Find TVs on the network</button>
-  <div id="found" class="found"></div>
+  <div id="bridgeBox" hidden>
+    <p class="lead">A small program on your PC relays commands and reads the TV's replies, which adds live status, exact skipping and your real app list.</p>
+    <div class="setup" id="setupBox">
+      <ol>
+        <li>On a PC on the same network as the TV, run<br><code>uv run --directory path\to\roku-remote roku-bridge</code></li>
+        <li>Allow <em>local network access</em> if the browser asks, then press Connect.</li>
+      </ol>
+      <p class="hint">Or open <code>http://127.0.0.1:8061</code> on that PC; the bridge serves this same remote.</p>
+    </div>
+    <label class="field"><span>Bridge address</span>
+      <div class="row gap"><input id="bridgeUrl" spellcheck="false" autocomplete="off"><button class="pill accent" id="retryBtn">Connect</button></div>
+    </label>
+    <label class="field"><span>TV used by the bridge</span>
+      <div class="row gap"><input id="tvHost" placeholder="TV IP (optional)" spellcheck="false" autocomplete="off"><button class="pill" id="setTvBtn">Use</button></div>
+    </label>
+    <button class="pill wide" id="discoverBtn">Find TVs (via bridge)</button>
+    <div id="foundBridge" class="found"></div>
+  </div>
+
+  <div class="card-title apps-edit"><h3>My apps</h3></div>
+  <p class="hint">Direct mode can't read which apps are installed, so it shows common ones. Add any other app by its Roku ID.</p>
+  <form class="row gap" id="addAppForm">
+    <input id="addAppName" placeholder="Name" autocomplete="off" aria-label="App name">
+    <input id="addAppId" placeholder="Roku app ID" autocomplete="off" aria-label="App ID">
+    <button class="pill">Add</button>
+  </form>
+  <div class="row gap wrap custom-apps" id="customApps"></div>
 
   <div class="kbd-help">
     <h3>Keyboard</h3>
