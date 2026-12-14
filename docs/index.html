@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0c0e">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="A web remote for Roku TVs, over the local network.">
+<title>Roku Remote</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="6" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="9" r="2.6" fill="currentColor"/><circle cx="12" cy="16" r="1.1" fill="currentColor"/></svg>
+    <span>Roku Remote</span>
+  </div>
+  <button class="device-chip" id="deviceChip" title="Connection and settings">
+    <span class="dot" id="connDot"></span>
+    <span class="device-text"><span id="deviceName">Connecting…</span><small id="deviceSub"></small></span>
+  </button>
+  <button class="icon-btn" id="settingsBtn" aria-label="Settings">
+    <svg viewBox="0 0 24 24"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.4 7.4 0 0 0 7 6.5l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.4 7.4 0 0 0 2.6-1.5l2.4 1 2-3.4Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+  </button>
+</header>
+
+<main class="layout">
+  <!-- Now playing ------------------------------------------------------>
+  <section class="card now" aria-label="Now playing">
+    <div class="now-head">
+      <img id="nowIcon" class="now-icon" alt="" hidden>
+      <div class="now-icon placeholder" id="nowIconPh"></div>
+      <div class="now-meta">
+        <div class="eyebrow" id="nowState">Idle</div>
+        <div class="now-title" id="nowApp">Home screen</div>
+      </div>
+      <button class="ghost small" id="exitBtn" title="Close app">Close</button>
+    </div>
+    <div class="progress" id="progress" aria-label="Seek" role="slider" tabindex="0">
+      <div class="progress-fill" id="progressFill"></div>
+      <div class="progress-hover" id="progressHover"></div>
+    </div>
+    <div class="times"><span id="posTime">–:––</span><span id="durTime">–:––</span></div>
+    <div class="transport">
+      <button class="t-btn" data-seek="-30" title="Back 30 s ([ with Shift)"><span class="t-num">30</span><svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a6 6 0 1 1-6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+      <button class="t-btn" data-seek="-10" title="Back 10 s ([)"><span class="t-num">10</span><svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a6 6 0 1 1-6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+      <button class="t-btn play" id="playBtn" title="Play / pause (Space)">
+        <svg id="playIcon" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>
+        <svg id="pauseIcon" viewBox="0 0 24 24" hidden><rect x="6.5" y="5" width="4" height="14" rx="1.2" fill="currentColor"/><rect x="13.5" y="5" width="4" height="14" rx="1.2" fill="currentColor"/></svg>
+      </button>
+      <button class="t-btn" data-seek="10" title="Ahead 10 s (])"><span class="t-num">10</span><svg viewBox="0 0 24 24"><path d="M12 5V2l5 4-5 4V7a6 6 0 1 0 6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+      <button class="t-btn" data-seek="30" title="Ahead 30 s"><span class="t-num">30</span><svg viewBox="0 0 24 24"><path d="M12 5V2l5 4-5 4V7a6 6 0 1 0 6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="row gap scrub-row">
+      <button class="pill hold" data-hold="Rev" title="Rewind (hold to scrub)">« Rev</button>
+      <form class="goto" id="gotoForm">
+        <input id="gotoInput" placeholder="Go to 45:14" inputmode="numeric" autocomplete="off" aria-label="Go to time">
+        <button class="pill">Go</button>
+      </form>
+      <button class="pill hold" data-hold="Fwd" title="Fast-forward (hold to scrub)">Fwd »</button>
+    </div>
+    <p class="hint" id="seekHint"></p>
+  </section>
+
+  <!-- Remote -------------------------------------------------------------->
+  <section class="card remote" aria-label="Remote">
+    <div class="row between">
+      <button class="round power" id="powerBtn" title="Power (P)">
+        <svg viewBox="0 0 24 24"><path d="M12 3v8M7.1 6.1a8 8 0 1 0 9.8 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <div class="seg" role="group" aria-label="Power">
+        <button data-power="on">On</button><button data-power="off">Off</button>
+      </div>
+      <button class="round" data-key="FindRemote" title="Make the physical remote beep">
+        <svg viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 8a7 7 0 0 0 0 8M20 8a7 7 0 0 1 0 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <div class="row between top-keys">
+      <button class="key" data-key="Back" title="Back (Esc / Backspace)">
+        <svg viewBox="0 0 24 24"><path d="M10 7 5 12l5 5M5 12h9a5 5 0 0 1 0 10h-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -3)"/></svg>
+        <span>Back</span>
+      </button>
+      <button class="key" data-key="Home" title="Home (H)">
+        <svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+        <span>Home</span>
+      </button>
+    </div>
+
+    <div class="dpad" id="dpad">
+      <button class="dp up" data-key="Up" data-repeat aria-label="Up"><svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="dp left" data-key="Left" data-repeat aria-label="Left"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="dp ok" data-key="Select" title="OK (Enter)">OK</button>
+      <button class="dp right" data-key="Right" data-repeat aria-label="Right"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="dp down" data-key="Down" data-repeat aria-label="Down"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+
+    <div class="grid3">
+      <button class="key" data-key="InstantReplay" title="Instant replay (R)">
+        <svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Replay</span>
+      </button>
+      <button class="key" data-key="Info" title="Options * (I)">
+        <svg viewBox="0 0 24 24"><path d="M12 4v16M5 8l14 8M19 8 5 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>Options</span>
+      </button>
+      <button class="key" data-key="Search" title="Search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m20 20-4.5-4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>Search</span>
+      </button>
+    </div>
+
+    <div class="volume">
+      <button class="vol-btn" id="volDown" data-repeat title="Volume down (−)">
+        <svg viewBox="0 0 24 24"><path d="M6 12h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <div class="vol-mid">
+        <div class="vol-level"><span id="volNum">?</span><small>volume</small></div>
+        <input type="range" id="volSlider" min="0" max="100" value="0" aria-label="Volume level">
+        <div class="vol-actions">
+          <button class="link" id="muteBtn" title="Mute (M)">Mute</button>
+          <span class="sep">·</span>
+          <button class="link" id="calibBtn" title="Tell the remote what the TV shows">TV shows…</button>
+        </div>
+      </div>
+      <button class="vol-btn" id="volUp" data-repeat title="Volume up (+)">
+        <svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- Apps, inputs, keyboard ---------------------------------------------->
+  <section class="side">
+    <div class="card">
+      <div class="card-title"><h2>Apps</h2><button class="link" id="refreshApps">Refresh</button></div>
+      <div class="apps" id="apps"><div class="empty">Apps appear once the TV is connected.</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><h2>Type</h2></div>
+      <form class="typer" id="typeForm">
+        <input id="typeInput" placeholder="Type into the TV's keyboard" autocomplete="off" aria-label="Text to type">
+        <button class="pill accent">Send</button>
+      </form>
+      <div class="row gap wrap">
+        <button class="pill" data-key="Backspace">⌫ Delete</button>
+        <button class="pill" data-key="Enter">Enter</button>
+        <label class="check"><input type="checkbox" id="liveType"> Live typing</label>
+      </div>
+      <p class="hint">Works while a keyboard is showing on the TV (search boxes, sign-in fields).</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><h2>Inputs</h2></div>
+      <div class="chips">
+        <button class="chip" data-input="hdmi1">HDMI 1</button>
+        <button class="chip" data-input="hdmi2">HDMI 2</button>
+        <button class="chip" data-input="hdmi3">HDMI 3</button>
+        <button class="chip" data-input="hdmi4">HDMI 4</button>
+        <button class="chip" data-input="av1">AV</button>
+        <button class="chip" data-input="tuner">Antenna</button>
+      </div>
+      <div class="row gap tuner-row">
+        <button class="pill" data-key="ChannelDown" title="Channel down">CH −</button>
+        <form class="goto" id="tuneForm"><input id="tuneInput" placeholder="5.1" inputmode="decimal" aria-label="Channel"><button class="pill">Tune</button></form>
+        <button class="pill" data-key="ChannelUp" title="Channel up">CH +</button>
+      </div>
+    </div>
+
+    <details class="card deeplink">
+      <summary><h2>Open a title</h2><span class="hint inline">deep link</span></summary>
+      <form id="deepForm" class="stack">
+        <select id="deepApp" aria-label="App"></select>
+        <input id="deepId" placeholder="Content ID (e.g. 60020686)" autocomplete="off" aria-label="Content ID">
+        <select id="deepType" aria-label="Media type">
+          <option value="movie">Movie</option><option value="series">Series</option>
+          <option value="season">Season</option><option value="episode">Episode</option>
+          <option value="shortFormVideo">Short video</option><option value="tvSpecial">TV special</option>
+          <option value="live">Live</option>
+        </select>
+        <button class="pill accent">Open</button>
+        <p class="hint">Netflix IDs are the number in netflix.com/title/<i>id</i>. Peacock's is the long ID at the end of its watch URL.</p>
+      </form>
+    </details>
+  </section>
+</main>
+
+<!-- Connection sheet ------------------------------------------------------->
+<div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
+<aside class="sheet" id="sheet" hidden aria-label="Connection and settings">
+  <div class="sheet-head"><h2>Connection</h2><button class="icon-btn" id="sheetClose" aria-label="Close">✕</button></div>
+
+  <div class="setup" id="setupBox">
+    <p><strong>This page talks to your TV through a small bridge on your PC.</strong>
+    Browsers can't reach a Roku directly from a secure website, so the bridge passes the buttons along.</p>
+    <ol>
+      <li>On a PC on the same network as the TV, run<br><code>uv run --directory path\to\roku-remote roku-bridge</code></li>
+      <li>Leave it running, then press Retry.</li>
+    </ol>
+    <p class="hint">Or open <code>http://127.0.0.1:8061</code> on that PC; the bridge serves this same remote.</p>
+  </div>
+
+  <label class="field"><span>Bridge address</span>
+    <div class="row gap"><input id="bridgeUrl" spellcheck="false" autocomplete="off"><button class="pill" id="retryBtn">Retry</button></div>
+  </label>
+
+  <label class="field"><span>TV</span>
+    <div class="row gap"><input id="tvHost" placeholder="TV IP, e.g. 192.168.0.50" spellcheck="false" autocomplete="off"><button class="pill" id="setTvBtn">Use</button></div>
+  </label>
+  <button class="pill wide" id="discoverBtn">Find TVs on the network</button>
+  <div id="found" class="found"></div>
+
+  <div class="kbd-help">
+    <h3>Keyboard</h3>
+    <dl>
+      <dt>Arrows</dt><dd>Move</dd><dt>Enter</dt><dd>OK</dd><dt>Esc / Backspace</dt><dd>Back</dd>
+      <dt>H</dt><dd>Home</dd><dt>Space</dt><dd>Play / pause</dd><dt>[ ]</dt><dd>Back / ahead 10 s</dd>
+      <dt>+ −</dt><dd>Volume</dd><dt>M</dt><dd>Mute</dd><dt>I</dt><dd>Options</dd><dt>R</dt><dd>Replay</dd>
+      <dt>/</dt><dd>Type text</dd>
+    </dl>
+  </div>
+  <p class="hint">Nothing here can buy or rent anything. Like the real remote, OK on a purchase screen would confirm it.</p>
+</aside>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>
