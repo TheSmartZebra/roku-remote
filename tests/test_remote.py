@@ -211,3 +211,40 @@ def test_search_legacy(remote, mock):
     r = remote.search("Shrek", provider_id="593099", launch=True)
     assert r["sent"]["provider-id"] == "593099" and r["sent"]["launch"] == "true"
     assert any("/search/browse?keyword=Shrek" in p for _, p in mock.tv.requests)
+
+
+def test_volume_shared_between_connector_and_bridge(mock, tmp_path):
+    """The MCP connector and the bridge are separate processes on one state file."""
+    f = tmp_path / "shared.json"
+    a = Remote(mock.host, timing=FAST, state_file=f, allow_discovery=False)
+    b = Remote(mock.host, timing=FAST, state_file=f, allow_discovery=False)
+    mock.tv.volume = 25
+    a.calibrate_volume(25)
+    assert b.volume == 25
+    b.volume_change(+2)
+    assert a.volume == 27
+    a.set_volume(30)
+    assert b.volume == 30 and mock.tv.volume == 30
+
+
+def test_raw_keys(remote, mock):
+    assert normalize_key("raw:PowerToggle") == "PowerToggle"
+    with pytest.raises(EcpError):
+        normalize_key("raw:bad/key")
+    remote.press("raw:Sleep")
+    assert mock.tv.keys[-1] == "Sleep"
+
+
+def test_seek_refuses_huge_jumps(remote, mock):
+    mock.tv.start_playing("12", 60_000)
+    with pytest.raises(EcpError, match="15 minutes"):
+        remote.seek(to="1:20:00")
+
+
+def test_discover_saves_wake_mac(remote, monkeypatch, tmp_path):
+    from roku_remote import ecp as ecp_mod
+    dev = ecp_mod.DiscoveredDevice(host="127.0.0.1", usn="uuid:roku:ecp:TEST", wake_mac="aa:bb:cc:dd:ee:ff")
+    monkeypatch.setattr(ecp_mod, "discover", lambda *a, **k: [dev])
+    remote.discover()
+    data = json.loads((tmp_path / "state.json").read_text())
+    assert data["devices"]["127.0.0.1"]["wake_mac"] == "aa:bb:cc:dd:ee:ff"

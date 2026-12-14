@@ -186,8 +186,9 @@
     const stateText = { play: "Playing", pause: "Paused", buffer: "Loading", close: onHome ? "Idle" : "Open", stop: "Stopped" }[p.state] || "Idle";
     $("#nowState").textContent = stateText;
     $("#nowState").classList.toggle("playing", p.state === "play");
-    $("#playIcon").hidden = p.state === "play";
-    $("#pauseIcon").hidden = p.state !== "play";
+    // These are <svg> elements, which have no .hidden property: use the attribute.
+    $("#playIcon").toggleAttribute("hidden", p.state === "play");
+    $("#pauseIcon").toggleAttribute("hidden", p.state !== "play");
     $("#exitBtn").hidden = onHome;
     $("#progress").classList.toggle("disabled", !p.duration_ms);
 

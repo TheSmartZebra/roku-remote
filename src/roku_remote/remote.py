@@ -31,8 +31,9 @@ def state_path() -> Path:
     env = os.environ.get("ROKU_REMOTE_STATE")
     if env:
         return Path(env)
-    base = os.environ.get("LOCALAPPDATA") or os.path.join(Path.home(), ".config")
-    return Path(base) / "roku-remote" / "state.json"
+    # The home folder, not %LOCALAPPDATA%: the Claude desktop app virtualizes AppData for
+    # processes it starts, which would split state between the connector and the bridge.
+    return Path.home() / ".roku-remote" / "state.json"
 
 
 def fmt_ms(ms: int | None) -> str:
@@ -104,8 +105,15 @@ class Remote:
         except OSError:
             pass
 
+    def _reload(self) -> None:
+        """Pick up changes made by the other process (connector vs. bridge)."""
+        fresh = self._load()
+        if fresh:
+            self._state = fresh
+
     @property
     def volume(self) -> int | None:
+        self._reload()
         v = self._dev_state().get("volume")
         return v if isinstance(v, int) else None
 
@@ -114,6 +122,7 @@ class Remote:
         return self._state.setdefault("devices", {}).setdefault(host, {}) if host else {}
 
     def _set_volume_memory(self, level: int | None) -> None:
+        self._reload()
         d = self._dev_state()
         if level is None:
             d.pop("volume", None)
@@ -149,6 +158,7 @@ class Remote:
             return self._client
 
     def _remember(self, dev: ecp.DiscoveredDevice) -> None:
+        self._reload()
         self._state["host"] = dev.host
         d = self._dev_state()
         if dev.usn:
@@ -169,13 +179,24 @@ class Remote:
             self._explicit_host = None
             self._client = EcpClient(host)
             info = self._client.device_info()   # verify before saving
+            self._reload()
             self._state["host"] = host
             self._save()
             return self._summary(info)
 
     def discover(self, timeout: float = 3.0) -> list[dict]:
         out = []
-        for d in ecp.discover(timeout):
+        found = ecp.discover(timeout)
+        self._reload()
+        for d in found:
+            slot = self._state.setdefault("devices", {}).setdefault(d.host, {})
+            if d.usn:
+                slot["usn"] = d.usn
+            if d.wake_mac:
+                slot["wake_mac"] = d.wake_mac
+        if found:
+            self._save()
+        for d in found:
             entry = {"host": d.host, "server": d.server}
             try:
                 info = EcpClient(d.host, timeout=2.5).device_info()
@@ -465,6 +486,10 @@ class Remote:
                 state, p = pos(c)
             target = parse_time(to) if to is not None else base + int(float(seconds) * 1000)
             target = max(0, target)
+            if abs(target - p) > 15 * 60_000:
+                raise EcpError(
+                    f"That's a jump of {fmt_ms(abs(target - p))}. Skipping works ~10 s per press, so "
+                    "jumps over 15 minutes aren't practical; use the app's own scrubber (hold Fwd/Rev).")
             tol = int(tolerance_s * 1000)
             step_est = {"back": 10_000, "fwd": 10_000}
             presses = 0

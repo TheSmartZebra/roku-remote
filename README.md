@@ -3,7 +3,7 @@
 Control a Roku TV over your local network, two ways:
 
 - **A Claude connector (MCP server)** with 21 tools, so Claude can open apps and titles, play, pause, skip, set exact volume levels, switch inputs, type on the TV keyboard and more.
-- **A web remote** at **https://thesmartzebra.github.io/roku-remote/**, with a D-pad, transport controls, a scrubbable progress bar, volume, apps with icons, inputs, live TV, text entry and deep links. It has keyboard shortcuts and works as a phone home-screen app.
+- **A web remote** at **https://thesmartzebra.github.io/roku-remote/**, with a D-pad, transport controls, a scrubbable progress bar, volume, apps with icons, inputs, live TV, text entry and deep links. It has keyboard shortcuts and a phone-sized layout.
 
 Both use Roku's External Control Protocol (ECP): plain HTTP on port 8060 of the TV. It needs no cloud, account or pairing.
 
@@ -24,6 +24,7 @@ uv run --directory path\to\roku-remote roku-bridge --open
 - The first time, Chrome, Edge and Brave ask whether the site may **access devices on your local network**. Choose Allow, because that's how the page reaches the bridge.
 - It finds the TV with SSDP on first use and remembers it. If the TV's IP changes, it looks for the same TV again.
 - It only accepts this site and itself. Every API call needs an `X-Roku-Remote` header, and the bridge checks the `Host` header, so other websites (including DNS-rebinding tricks) can't control the TV through it.
+- **Use it in a browser on the PC running the bridge.** On a phone, `127.0.0.1` is the phone itself, and a secure page can't call a plain-HTTP LAN address. To use it from a phone, put the bridge behind HTTPS (for example `tailscale serve 8061`) and start it with `--allow-host <that name>`, then set that address as the bridge in Connection.
 - `--host 192.168.x.y` picks a TV. `--allow-origin` and `--allow-host` add more sites (for example a Tailscale Serve name, to use it from your phone).
 
 ## Claude connector
@@ -58,7 +59,7 @@ Nothing in this connector can buy or rent anything. Like the real remote, though
 
 ```
 uv sync --group dev
-uv run pytest                    # 37 tests against a fake Roku; they refuse to touch a real TV
+uv run pytest                    # 41 tests against a fake Roku; they refuse to touch a real TV
 uv run python tests/mock_roku.py # fake TV on :18060 for manual testing
 uv run roku-bridge --host http://127.0.0.1:18060 --port 18061
 ```

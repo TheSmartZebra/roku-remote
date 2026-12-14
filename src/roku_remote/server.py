@@ -123,7 +123,8 @@ async def roku_press(keys: list[str] | str, repeat: int = 1, gap_ms: int | None 
     Keys: Home, Back, Select (OK), Up, Down, Left, Right, Play (toggles play/pause), Rev, Fwd,
     InstantReplay, Info (*), Search, Enter, Backspace, FindRemote, VolumeUp, VolumeDown,
     VolumeMute, PowerOn, PowerOff, Power, ChannelUp, ChannelDown, InputHDMI1-4, InputAV1,
-    InputTuner, or Lit_<char>. Aliases like ok, mute, hdmi2 work too.
+    InputTuner, or Lit_<char>. Aliases like ok, mute, hdmi2 work too; raw:<Name> sends an
+    unlisted key name as-is.
     CAUTION: Select/Enter on a buy/rent/subscribe screen would confirm a purchase; ask first."""
     gap = None if gap_ms is None else max(0, min(gap_ms, 5000)) / 1000
     sent = await run(remote().press, keys, repeat, gap)

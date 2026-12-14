@@ -78,6 +78,12 @@ def normalize_key(key: str) -> str:
     raw = key.strip()
     if raw.startswith("Lit_") or raw.startswith("lit_"):
         return "Lit_" + raw[4:]
+    if raw.lower().startswith("raw:"):
+        # Pass-through for keys this list doesn't know (firmware adds keys over time).
+        name = raw[4:].strip()
+        if name and re.fullmatch(r"[A-Za-z0-9_]+", name):
+            return name
+        raise EcpError(f"'{key}' isn't a valid raw key name.")
     low = raw.lower().replace(" ", "_").replace("-", "_")
     if low in _KEY_LOOKUP:
         return _KEY_LOOKUP[low]
@@ -89,7 +95,8 @@ def normalize_key(key: str) -> str:
     if squashed in _KEY_ALIASES:
         return _KEY_ALIASES[squashed]
     raise EcpError(
-        f"Unknown key '{key}'. Valid keys: {', '.join(ALL_KEYS)}, or Lit_<character> to type."
+        f"Unknown key '{key}'. Valid keys: {', '.join(ALL_KEYS)}, Lit_<character> to type, "
+        "or raw:<Name> to send an unlisted key as-is."
     )
 
 
