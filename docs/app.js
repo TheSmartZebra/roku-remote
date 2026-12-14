@@ -55,7 +55,7 @@
   }
   function fail(e) {
     if (e && e.bridgeDown) {
-      toast("Can't reach the bridge on your PC. Open Connection for setup.", true);
+      toast("Can't reach the bridge on your PC. Is it running, and did you allow local network access? See Connection.", true);
       return;
     }
     toast((e && e.message) || String(e), true);

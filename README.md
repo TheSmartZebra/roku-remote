@@ -21,6 +21,7 @@ uv run --directory path\to\roku-remote roku-bridge --open
 ```
 
 - The bridge listens on `http://127.0.0.1:8061` and serves the same remote there.
+- The first time, Chrome, Edge and Brave ask whether the site may **access devices on your local network**. Choose Allow, because that's how the page reaches the bridge.
 - It finds the TV with SSDP on first use and remembers it. If the TV's IP changes, it looks for the same TV again.
 - It only accepts this site and itself. Every API call needs an `X-Roku-Remote` header, and the bridge checks the `Host` header, so other websites (including DNS-rebinding tricks) can't control the TV through it.
 - `--host 192.168.x.y` picks a TV. `--allow-origin` and `--allow-host` add more sites (for example a Tailscale Serve name, to use it from your phone).
